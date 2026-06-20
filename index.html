@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1B1815">
+<meta name="description" content="FORGE — A premium, interactive 6-Day Hypertrophy Split workout tracking web application optimized for mobile and desktop viewports.">
+<title>FORGE — 6-Day Hypertrophy Split</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#1B1815;
+    --bg-elev:#242019;
+    --bg-elev-2:#2E261F;
+    --line: rgba(243,236,227,0.09);
+    --text:#F3ECE3;
+    --text-dim:#A89C8C;
+    --ember:#E6481E;
+    --ember-glow:#FF7A4D;
+    --brass:#C9A24B;
+    --radius:14px;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse at top, rgba(230,72,30,0.07), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    padding-bottom: calc(118px + var(--safe-b));
+  }
+  h1,h2,h3,.display{
+    font-family:'Bebas Neue',system-ui,sans-serif;
+    letter-spacing:0.04em;
+    font-weight:400;
+    margin:0;
+  }
+  .mono{font-family:'JetBrains Mono',monospace;}
+  button{font-family:inherit;color:inherit;cursor:pointer;}
+  button:focus-visible, a:focus-visible{
+    outline:2px solid var(--ember-glow);
+    outline-offset:2px;
+  }
+
+  /* ---------- Topbar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:30;
+    background:rgba(27,24,21,0.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+    padding:14px 16px 10px;
+  }
+  .topbar-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .wordmark{display:flex;align-items:center;gap:8px;}
+  .wordmark svg{width:22px;height:22px;flex:none;color:var(--ember);}
+  .wordmark .display{font-size:22px;}
+  .topbar-meta{font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.08em;}
+
+  .tabs{
+    display:flex; gap:8px;
+    overflow-x:auto;
+    margin-top:12px;
+    padding-bottom:2px;
+    scrollbar-width:none;
+  }
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab{
+    flex:none;
+    background:var(--bg-elev);
+    border:1px solid var(--line);
+    color:var(--text-dim);
+    padding:8px 14px;
+    border-radius:999px;
+    font-size:13px;
+    font-weight:600;
+    white-space:nowrap;
+    transition:background .15s, color .15s, border-color .15s;
+  }
+  .tab[aria-selected="true"]{
+    background:var(--ember);
+    border-color:var(--ember);
+    color:#1B1815;
+  }
+
+  /* ---------- Main content ---------- */
+  main{max-width:640px;margin:0 auto;padding:18px 16px 24px;}
+
+  .day-hero{margin-bottom:16px;}
+  .day-hero .display{font-size:36px;line-height:1;}
+  .day-hero p{margin:4px 0 14px;color:var(--text-dim);font-size:14px;}
+
+  .progress-track{
+    height:8px;background:var(--bg-elev);border:1px solid var(--line);
+    border-radius:999px;overflow:hidden;position:relative;
+  }
+  .progress-fill{
+    height:100%;
+    background:linear-gradient(90deg,var(--ember),var(--brass));
+    width:0%;
+    transition:width .25s ease;
+  }
+  .progress-label{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-top:6px;font-size:12px;color:var(--text-dim);
+  }
+  .reset-day{
+    background:none;border:none;color:var(--text-dim);
+    font-size:12px;text-decoration:underline;
+    padding:2px 0;
+  }
+  .reset-day:hover{color:var(--text);}
+
+  .hint{
+    font-size:12.5px;color:var(--text-dim);
+    background:var(--bg-elev);border:1px solid var(--line);
+    border-radius:10px;padding:10px 12px;margin:14px 0;
+  }
+
+  /* ---------- Exercise cards ---------- */
+  .card{
+    background:var(--bg-elev);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:14px 14px 12px;
+    margin-bottom:10px;
+  }
+  .card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+  .ex-name{font-size:16px;font-weight:600;line-height:1.25;}
+  .ex-target{
+    flex:none;
+    font-size:10.5px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;
+    color:var(--ember-glow);
+    background:rgba(230,72,30,0.12);
+    border:1px solid rgba(230,72,30,0.3);
+    padding:3px 8px;border-radius:999px;
+    white-space:nowrap;
+  }
+  .ex-meta{font-size:12.5px;color:var(--text-dim);margin-top:3px;font-family:'JetBrains Mono',monospace;}
+
+  .plates{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+  .plate{
+    width:44px;height:44px;border-radius:50%;
+    border:2px solid var(--line);
+    background:var(--bg-elev-2);
+    color:var(--text-dim);
+    font-family:'JetBrains Mono',monospace;
+    font-weight:700;font-size:14px;
+    display:flex;align-items:center;justify-content:center;
+    transition:background .15s, border-color .15s, color .15s, transform .1s;
+  }
+  .plate:active{transform:scale(0.92);}
+  .plate.is-done{
+    background:var(--brass);
+    border-color:var(--brass);
+    color:#1B1815;
+  }
+
+  /* ---------- Guide tab ---------- */
+  .guide-section{margin-bottom:22px;}
+  .guide-section h2{font-size:22px;margin-bottom:8px;}
+  .guide-section p{font-size:13.5px;color:var(--text-dim);line-height:1.6;margin:0 0 8px;}
+  table.map{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px;}
+  table.map th{
+    text-align:left;color:var(--text-dim);text-transform:uppercase;
+    font-size:10.5px;letter-spacing:0.05em;
+    padding:6px 8px;border-bottom:1px solid var(--line);
+  }
+  table.map td{padding:7px 8px;border-bottom:1px solid var(--line);}
+  table.map tr:last-child td{border-bottom:none;}
+  .tag-pill{
+    display:inline-block;font-size:10px;font-weight:700;letter-spacing:.03em;
+    color:var(--brass);background:rgba(201,162,75,0.12);
+    border:1px solid rgba(201,162,75,0.3);
+    padding:2px 7px;border-radius:999px;
+  }
+  .rule-list{list-style:none;margin:0;padding:0;}
+  .rule-list li{
+    font-size:13.5px;color:var(--text);
+    padding:10px 0;border-bottom:1px solid var(--line);
+    display:flex;gap:10px;
+  }
+  .rule-list li:last-child{border-bottom:none;}
+  .rule-list b{flex:none;color:var(--ember-glow);font-family:'JetBrains Mono',monospace;font-size:12px;}
+
+  /* ---------- Rest timer bar ---------- */
+  .timerbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;
+    background:rgba(27,24,21,0.96);
+    backdrop-filter:blur(10px);
+    border-top:1px solid var(--line);
+    padding:10px 16px calc(12px + var(--safe-b));
+  }
+  .timer-inner{
+    max-width:640px;margin:0 auto;
+    display:flex;align-items:center;gap:14px;
+  }
+  .ring-wrap{position:relative;width:58px;height:58px;flex:none;}
+  .ring-wrap svg{width:58px;height:58px;transform:rotate(-90deg);}
+  .ring-bg{fill:none;stroke:var(--bg-elev-2);stroke-width:6;}
+  .ring-fg{
+    fill:none;stroke:var(--ember);stroke-width:6;stroke-linecap:round;
+    transition:stroke-dashoffset 1s linear, stroke .2s;
+  }
+  .ring-fg.is-done{stroke:var(--brass);}
+  .ring-label{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12.5px;
+  }
+
+  .timer-mid{flex:1;min-width:0;}
+  .timer-status{font-size:10.5px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em;}
+  .timer-digits{font-size:24px;font-weight:700;line-height:1.1;}
+  .timer-presets{display:flex;gap:4px;margin-top:4px;}
+  .preset{
+    font-size:10.5px;padding:3px 7px;border-radius:6px;
+    background:var(--bg-elev);border:1px solid var(--line);color:var(--text-dim);
+  }
+  .preset[aria-pressed="true"]{border-color:var(--ember);color:var(--ember-glow);}
+
+  .timer-controls{display:flex;align-items:center;gap:6px;flex:none;}
+  .tbtn{
+    background:var(--bg-elev);border:1px solid var(--line);
+    width:38px;height:38px;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;font-weight:700;
+  }
+  .tbtn.primary{
+    background:var(--ember);border-color:var(--ember);color:#1B1815;
+    width:44px;height:44px;font-size:16px;
+  }
+
+  @media (min-width:480px){
+    .day-hero .display{font-size:42px;}
+    .timer-digits{font-size:26px;}
+  }
+
+  @keyframes pulseGlow{
+    0%,100%{filter:drop-shadow(0 0 0 rgba(201,162,75,0));}
+    50%{filter:drop-shadow(0 0 6px rgba(201,162,75,0.7));}
+  }
+  .ring-fg.is-done{animation:pulseGlow 1s ease-in-out 3;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important;transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="wordmark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8v8M2 10v4M20 10v4M22 8v8M7 12h10"/></svg>
+        <span class="display">FORGE</span>
+      </div>
+      <div class="topbar-meta" id="topbarMeta">Day 1 of 6</div>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Program day"></nav>
+  </header>
+
+  <main id="content" role="tabpanel"></main>
+
+  <div class="timerbar">
+    <div class="timer-inner">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 58 58">
+          <circle class="ring-bg" cx="29" cy="29" r="24"/>
+          <circle class="ring-fg" id="ringFg" cx="29" cy="29" r="24"/>
+        </svg>
+        <div class="ring-label" id="ringLabel">2:00</div>
+      </div>
+      <div class="timer-mid">
+        <div class="timer-status" id="timerStatus">Rest timer ready</div>
+        <div class="timer-digits mono" id="timerDigits">02:00</div>
+        <div class="timer-presets" id="presets"></div>
+      </div>
+      <div class="timer-controls">
+        <button class="tbtn" id="minus15" aria-label="Subtract 15 seconds">−15</button>
+        <button class="tbtn primary" id="playPause" aria-label="Start or pause rest timer">▶️</button>
+        <button class="tbtn" id="plus15" aria-label="Add 15 seconds">+15</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+
+  /* ===================== DATA ===================== */
+  const DATA = [
+    { id:'d1', label:'Day 1', title:'DAY 1 — PUSH A', sub:'Chest · Front Delts · Triceps', ex:[
+      {n:'Barbell Bench Press', s:4, r:'6–8', t:'Mid Chest'},
+      {n:'Incline DB Press', s:3, r:'8–12', t:'Upper Chest'},
+      {n:'Machine Chest Press', s:2, r:'10–12', t:'Mid Chest'},
+      {n:'Seated DB Shoulder Press', s:3, r:'8–12', t:'Front Delt'},
+      {n:'DB Lateral Raise', s:4, r:'12–20', t:'Side Delt'},
+      {n:'Cable Pushdown', s:3, r:'10–15', t:'Tricep · Lateral Head'},
+      {n:'Overhead Tricep Extension', s:2, r:'10–15', t:'Tricep · Long Head'},
+    ]},
+    { id:'d2', label:'Day 2', title:'DAY 2 — PULL A', sub:'Back Width · Traps · Biceps', ex:[
+      {n:'Wide-Grip Pull-Up / Lat Pulldown', s:4, r:'6–10', t:'Lat Width'},
+      {n:'Chest-Supported Row', s:4, r:'8–12', t:'Mid-Back + Lats'},
+      {n:'Seated Cable Row', s:3, r:'10–12', t:'Mid-Back'},
+      {n:'Face Pulls', s:3, r:'12–15', t:'Rear Delt'},
+      {n:'Barbell / DB Shrugs', s:3, r:'12–15', t:'Traps'},
+      {n:'DB Curl', s:3, r:'8–12', t:'Bicep · Overall'},
+      {n:'Hammer Curl', s:3, r:'10–12', t:'Brachialis'},
+    ]},
+    { id:'d3', label:'Day 3', title:'DAY 3 — LEGS A', sub:'Quads · Hamstrings · Calves · Lower Abs', ex:[
+      {n:'Barbell Squat', s:4, r:'6–8', t:'Quads + Glutes'},
+      {n:'Romanian Deadlift', s:4, r:'8–10', t:'Hamstring · Upper'},
+      {n:'Leg Press', s:3, r:'10–15', t:'Quads · Overall'},
+      {n:'Leg Extension', s:3, r:'12–15', t:'Quad Sweep'},
+      {n:'Leg Curl', s:3, r:'10–15', t:'Hamstring · Lower'},
+      {n:'Standing Calf Raise', s:4, r:'12–20', t:'Calf · Gastrocnemius'},
+      {n:'Hanging Leg Raise', s:3, r:'10–15', t:'Lower Abs'},
+    ]},
+    { id:'d4', label:'Day 4', title:'DAY 4 — PUSH B', sub:'Upper Chest · Delts · Triceps', ex:[
+      {n:'Incline Barbell Press', s:4, r:'6–8', t:'Upper Chest'},
+      {n:'Low-to-High Cable Fly', s:3, r:'10–15', t:'Upper Chest · Stretch'},
+      {n:'Flat / Pec-Deck Fly', s:3, r:'10–15', t:'Mid Chest · Stretch'},
+      {n:'Dips', s:3, r:'8–12', t:'Lower Chest + Tricep'},
+      {n:'Seated DB Shoulder Press', s:4, r:'8–12', t:'Front Delt'},
+      {n:'DB Lateral Raise', s:5, r:'12–20', t:'Side Delt'},
+      {n:'Cable Lateral Raise', s:2, r:'15–20', t:'Side Delt'},
+      {n:'Front Raises', s:4, r:'12–20', t:'Front Delt'},
+      {n:'Rope Pushdown', s:3, r:'10–15', t:'Tricep · Lat/Med'},
+    ]},
+    { id:'d5', label:'Day 5', title:'DAY 5 — PULL B', sub:'Back Thickness · V-Taper · Biceps', ex:[
+      {n:'Close/Neutral-Grip Pull-Up or Pulldown', s:4, r:'6–10', t:'Lat Thickness'},
+      {n:'One-Arm DB Row', s:3, r:'8–12', t:'Mid-Back / Lat'},
+      {n:'T-Bar Row', s:3, r:'8–12', t:'Mid-Back Thickness'},
+      {n:'Straight-Arm Pulldown', s:3, r:'12–15', t:'Lat · Full Stretch'},
+      {n:'DB Pullover', s:3, r:'15–20', t:'Lat + Serratus'},
+      {n:'Reverse Pec Deck', s:3, r:'15–20', t:'Rear Delt'},
+      {n:'Hyperextensions', s:3, r:'12–15', t:'Lower Back'},
+      {n:'Cable Curl', s:3, r:'10–15', t:'Bicep'},
+      {n:'Incline DB Curl', s:3, r:'10–12', t:'Bicep · Long Head'},
+    ]},
+    { id:'d6', label:'Day 6', title:'DAY 6 — LEGS B + ARMS', sub:'Quads · Hamstrings · Calves · Arms · Core', ex:[
+      {n:'Front Squat or Hack Squat', s:4, r:'8–12', t:'Quad · Inner Sweep'},
+      {n:'Bulgarian Split Squat', s:3, r:'10–12', t:'Glute + Quad'},
+      {n:'Leg Curl', s:3, r:'10–15', t:'Hamstring'},
+      {n:'Seated Calf Raise', s:4, r:'15–20', t:'Calf · Soleus'},
+      {n:'EZ Bar Curl', s:3, r:'8–12', t:'Bicep · Overall'},
+      {n:'Preacher Curl', s:2, r:'12–15', t:'Bicep · Short Head'},
+      {n:'Skull Crushers', s:3, r:'8–12', t:'Tricep · Long Head'},
+      {n:'Rope Pushdown', s:2, r:'12–15', t:'Tricep · Lateral'},
+      {n:'Cable Crunches', s:3, r:'12–15', t:'Upper Abs'},
+      {n:'Ab Wheel Rollouts', s:3, r:'8–15', t:'Core / Bracing'},
+    ]},
+  ];
+
+  const MUSCLE_MAP = [
+    ['Chest','Upper (clavicular)','Incline Press, Low-to-High Cable Fly'],
+    ['Chest','Middle (sternal)','Flat Bench Press, Pec-Deck Fly'],
+    ['Chest','Lower / outer','Dips'],
+    ['Back','Width (lats)','Wide-Grip Pull-Up, Straight-Arm Pulldown'],
+    ['Back','Thickness (lats)','Close-Grip Pull-Up, Row, Pullover'],
+    ['Back','Mid-back','Chest-Supported Row, T-Bar Row'],
+    ['Back','Lower back','Romanian Deadlift, Hyperextensions'],
+    ['Back','Traps','Shrugs'],
+    ['Shoulders','Front delt','Shoulder Press, Front Raise'],
+    ['Shoulders','Side delt','Lateral Raise (DB + cable)'],
+    ['Shoulders','Rear delt','Face Pulls, Reverse Pec Deck'],
+    ['Triceps','Long head','Overhead Extension, Skull Crusher'],
+    ['Triceps','Lateral head','Pushdown, Rope Pushdown'],
+    ['Biceps','Long head (outer)','Incline DB Curl'],
+    ['Biceps','Short head (peak)','Preacher Curl'],
+    ['Biceps','Brachialis','Hammer Curl'],
+    ['Quads','Overall mass','Squat, Leg Press, Hack Squat'],
+    ['Quads','Sweep','Leg Extension'],
+    ['Hamstrings','Upper (hip)','Romanian Deadlift'],
+    ['Hamstrings','Lower (knee)','Leg Curl'],
+    ['Calves','Gastrocnemius','Standing Calf Raise'],
+    ['Calves','Soleus','Seated Calf Raise'],
+    ['Abs','Upper','Cable Crunch'],
+    ['Abs','Lower','Hanging Leg Raise'],
+    ['Core','Bracing','Ab Wheel Rollout'],
+  ];
+
+  const RULES = [
+    ['Profile Specs','Age: 20 · Height: 5\'6" (167.6 cm) · Current Weight: 60 kg · Target: Clean Muscle Gain.'],
+    ['Target Calories','~2,800 kcal/day (Base maintenance of ~2,450 kcal + 350 kcal surplus for a clean, lean bulk).'],
+    ['Target Protein','~120g – 135g/day (~2.0g – 2.2g per kg bodyweight) to maximize muscle protein synthesis.'],
+    ['Weight Progress','Aim for +1.0 to +1.5 kg per month. Gaining faster usually results in unwanted body fat.'],
+    ['Progress','Add a rep each set until you hit the top of the range, then add weight and drop back to the bottom.'],
+    ['Deload','Every 6–8 weeks, cut volume ~40% for one week so recovery catches up.'],
+    ['Sleep','8–9 hours nightly — crucial at age 20 for testosterone release and complete recovery.'],
+    ['Rest gap','Default rest is 2:00 between sets — bump it for heavy compound sets if you need it.'],
+    ['Obliques','Left out on purpose — loaded twists/side bends thicken the waist, working against the V-taper.'],
+  ];
+
+  /* ===================== STATE ===================== */
+  const state = {
+    activeIndex: 0,        // index into DATA, or 'guide'
+    completed: new Set(),  // "dayIdx-exIdx-setIdx"
+    restDuration: 120,
+    timer: { remaining: 120, total: 120, running: false, intervalId: null },
+  };
+
+  const RADIUS = 24;
+  const CIRC = 2 * Math.PI * RADIUS;
+
+  /* ===================== DOM refs ===================== */
+  const tabsEl = document.getElementById('tabs');
+  const contentEl = document.getElementById('content');
+  const topbarMeta = document.getElementById('topbarMeta');
+  const ringFg = document.getElementById('ringFg');
+  const ringLabel = document.getElementById('ringLabel');
+  const timerStatus = document.getElementById('timerStatus');
+  const timerDigits = document.getElementById('timerDigits');
+  const presetsEl = document.getElementById('presets');
+  const playPauseBtn = document.getElementById('playPause');
+
+  ringFg.style.strokeDasharray = CIRC;
+  ringFg.style.strokeDashoffset = 0;
+
+  /* ===================== Render tabs ===================== */
+  function buildTabs(){
+    const items = DATA.map((d,i)=>({key:i,label:d.label})).concat([{key:'guide',label:'Guide'}]);
+    tabsEl.innerHTML = items.map(it => `
+      <button class="tab" role="tab" data-key="${it.key}" aria-selected="${state.activeIndex===it.key}">${it.label}</button>
+    `).join('');
+  }
+
+  tabsEl.addEventListener('click', (e)=>{
+    const btn = e.target.closest('.tab');
+    if(!btn) return;
+    const key = btn.dataset.key === 'guide' ? 'guide' : Number(btn.dataset.key);
+    state.activeIndex = key;
+    buildTabs();
+    render();
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+
+  /* ===================== Render content ===================== */
+  function render(){
+    if(state.activeIndex === 'guide'){
+      topbarMeta.textContent = 'Reference guide';
+      renderGuide();
+      return;
+    }
+    const day = DATA[state.activeIndex];
+    topbarMeta.textContent = `Day ${state.activeIndex+1} of 6`;
+
+    const exHtml = day.ex.map((ex, exIdx)=>{
+      const plates = Array.from({length: ex.s}).map((_,setIdx)=>{
+        const key = `${state.activeIndex}-${exIdx}-${setIdx}`;
+        const done = state.completed.has(key);
+        return `<button class="plate ${done?'is-done':''}" data-key="${key}" aria-pressed="${done}" aria-label="${ex.n} set ${setIdx+1}">${setIdx+1}</button>`;
+      }).join('');
+      return `
+        <div class="card">
+          <div class="card-top">
+            <div class="ex-name">${ex.n}</div>
+            <div class="ex-target">${ex.t}</div>
+          </div>
+          <div class="ex-meta">${ex.s} × ${ex.r}</div>
+          <div class="plates">${plates}</div>
+        </div>
+      `;
+    }).join('');
+
+    contentEl.innerHTML = `
+      <div class="day-hero">
+        <h1 class="display">${day.title}</h1>
+        <p>${day.sub}</p>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-label">
+          <span id="progressText">0 / 0 sets</span>
+          <button class="reset-day" id="resetDay">Reset day</button>
+        </div>
+      </div>
+      <div class="hint">Tap a set once you finish it — the rest timer starts automatically.</div>
+      ${exHtml}
+    `;
+    updateProgress();
+  }
+
+  function renderGuide(){
+    const mapRows = MUSCLE_MAP.map(r=>`
+      <tr>
+        <td><b>${r[0]}</b></td>
+        <td><span class="tag-pill">${r[1]}</span></td>
+        <td style="color:var(--text-dim)">${r[2]}</td>
+      </tr>
+    `).join('');
+    const ruleRows = RULES.map(r=>`<li><b>${r[0]}</b><span>${r[1]}</span></li>`).join('');
+
+    contentEl.innerHTML = `
+      <div class="day-hero">
+        <h1 class="display">GUIDE</h1>
+        <p>Every standard week is structured as a 6-day Push/Pull/Legs rotation, focusing on high-frequency hypertrophy. Use this reference map to understand target muscle regions, progress your lifts, and check personalized targets.</p>
+      </div>
+
+      <!-- Personalized Profile & Targets -->
+      <div class="guide-section" style="background:var(--bg-elev); border:1px solid var(--line); padding:16px; border-radius:var(--radius); margin-bottom:22px;">
+        <h2 style="margin-top:0; color:var(--brass); font-size:18px; display:flex; align-items:center; gap:8px;">
+          🏋️‍♂️ PERSONAL TARGETS (60KG PROFILE)
+        </h2>
+        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-top:12px; font-family:'JetBrains Mono',monospace; text-align:center;">
+          <div style="background:var(--bg-elev-2); padding:8px; border-radius:8px;">
+            <div style="font-size:10px; color:var(--text-dim); text-transform:uppercase;">Age</div>
+            <div style="font-size:16px; font-weight:700; color:var(--text);">20</div>
+          </div>
+          <div style="background:var(--bg-elev-2); padding:8px; border-radius:8px;">
+            <div style="font-size:10px; color:var(--text-dim); text-transform:uppercase;">Height</div>
+            <div style="font-size:16px; font-weight:700; color:var(--text);">5'6"</div>
+          </div>
+          <div style="background:var(--bg-elev-2); padding:8px; border-radius:8px;">
+            <div style="font-size:10px; color:var(--text-dim); text-transform:uppercase;">Weight</div>
+            <div style="font-size:16px; font-weight:700; color:var(--text);">60 kg</div>
+          </div>
+        </div>
+        <div style="margin-top:14px; font-size:12.5px; color:var(--text-dim); line-height:1.5;">
+          <div style="margin-bottom:8px; display:flex; justify-content:space-between; border-bottom:1px solid var(--line); padding-bottom:6px;">
+            <span>Body Mass Index (BMI):</span>
+            <span style="color:var(--text); font-weight:600;">21.3 (Normal/Lean)</span>
+          </div>
+          <div style="margin-bottom:8px; display:flex; justify-content:space-between; border-bottom:1px solid var(--line); padding-bottom:6px;">
+            <span>Daily Calorie Surplus Target:</span>
+            <span style="color:var(--ember-glow); font-weight:600;">2,800 kcal / day</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding-bottom:2px;">
+            <span>Daily Protein Target:</span>
+            <span style="color:var(--brass); font-weight:600;">120g – 135g / day</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="guide-section">
+        <h2>Lean Bulking Roadmap</h2>
+        <ul class="rule-list">
+          <li>
+            <b>Calorie Density</b>
+            <span>Prioritize calorie-dense sources (nuts, seeds, olive oil, eggs, peanut butter, whole grains) and liquid meals (smoothies) to hit your 2,800 kcal surplus target without digestive discomfort.</span>
+          </li>
+          <li>
+            <b>Progression</b>
+            <span>At 60kg, raw strength gains on compound lifts directly translate to muscle mass. Push hard on Squats, Bench Press, and Rows. Focus on progressive overload!</span>
+          </li>
+          <li>
+            <b>Hydration</b>
+            <span>Aim for ~3 liters of water daily. Hydrated muscle cells hold more glycogen and recover substantially faster.</span>
+          </li>
+          <li>
+            <b>Meal Timing</b>
+            <span>Consume ~25-30g protein and 50g+ complex carbs 1.5–2 hours before training. Follow up with a similar meal within 2 hours after your session.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="guide-section" style="margin-top:24px;">
+        <h2>Muscle Target Map</h2>
+        <table class="map">
+          <thead>
+            <tr>
+              <th style="width: 25%">Muscle</th>
+              <th style="width: 25%">Target</th>
+              <th style="width: 50%">Exercises</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${mapRows}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="guide-section" style="margin-top:24px;">
+        <h2>Forge Rules & Guidelines</h2>
+        <ul class="rule-list">
+          ${ruleRows}
+        </ul>
+      </div>
+    `;
+  }
+
+  /* ===================== Interactive State & Progress ===================== */
+  function updateProgress(){
+    if(state.activeIndex === 'guide') return;
+    const day = DATA[state.activeIndex];
+    let totalSets = 0;
+    day.ex.forEach(ex => totalSets += ex.s);
+    
+    let completedSets = 0;
+    state.completed.forEach(key => {
+      if(key.startsWith(state.activeIndex + '-')) {
+        completedSets++;
+      }
+    });
+    
+    const percent = totalSets > 0 ? (completedSets / totalSets) * 100 : 0;
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    if(progressFill) progressFill.style.width = `${percent}%`;
+    if(progressText) progressText.textContent = `${completedSets} / ${totalSets} sets`;
+  }
+
+  contentEl.addEventListener('click', (e)=>{
+    // Plate click
+    const plateBtn = e.target.closest('.plate');
+    if(plateBtn){
+      const key = plateBtn.dataset.key;
+      if(state.completed.has(key)){
+        state.completed.delete(key);
+        plateBtn.classList.remove('is-done');
+        plateBtn.setAttribute('aria-pressed', 'false');
+      } else {
+        state.completed.add(key);
+        plateBtn.classList.add('is-done');
+        plateBtn.setAttribute('aria-pressed', 'true');
+        // Auto-start rest timer
+        resetAndStartTimer();
+      }
+      updateProgress();
+      saveState();
+      return;
+    }
+
+    // Reset Day click
+    const resetBtn = e.target.closest('#resetDay');
+    if(resetBtn){
+      if(confirm('Are you sure you want to reset all progress for today?')){
+        const prefix = `${state.activeIndex}-`;
+        Array.from(state.completed).forEach(key => {
+          if(key.startsWith(prefix)){
+            state.completed.delete(key);
+          }
+        });
+        render();
+        saveState();
+      }
+    }
+  });
+
+  /* ===================== Persistence ===================== */
+  function saveState(){
+    const serialized = {
+      activeIndex: state.activeIndex,
+      completed: Array.from(state.completed),
+      restDuration: state.restDuration
+    };
+    localStorage.setItem('forge_workout_state', JSON.stringify(serialized));
+  }
+
+  function loadState(){
+    try {
+      const saved = localStorage.getItem('forge_workout_state');
+      if(saved){
+        const parsed = JSON.parse(saved);
+        if(parsed.activeIndex !== undefined) state.activeIndex = parsed.activeIndex;
+        if(parsed.completed !== undefined) state.completed = new Set(parsed.completed);
+        if(parsed.restDuration !== undefined) state.restDuration = parsed.restDuration;
+      }
+    } catch(e) {
+      console.error("Error loading state from localStorage:", e);
+    }
+  }
+
+  /* ===================== Rest Timer ===================== */
+  function formatTime(secs){
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }
+
+  function formatTimeShort(secs){
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    return `${m}:${String(s).padStart(2,'0')}`;
+  }
+
+  function updateTimerUI(){
+    const rem = state.timer.remaining;
+    const tot = state.timer.total;
+    
+    timerDigits.textContent = formatTime(rem);
+    ringLabel.textContent = formatTimeShort(rem);
+    
+    if(tot > 0){
+      const pct = rem / tot;
+      const offset = CIRC - (pct * CIRC);
+      ringFg.style.strokeDashoffset = offset;
+    } else {
+      ringFg.style.strokeDashoffset = CIRC;
+    }
+
+    playPauseBtn.textContent = state.timer.running ? '⏸️' : '▶️';
+
+    if(rem === 0){
+      ringFg.classList.add('is-done');
+      timerStatus.textContent = 'Rest complete!';
+    } else {
+      ringFg.classList.remove('is-done');
+      timerStatus.textContent = state.timer.running ? 'Resting...' : 'Rest timer ready';
+    }
+  }
+
+  function startTimer(){
+    if(state.timer.running) return;
+    state.timer.running = true;
+    
+    if(state.timer.remaining === 0){
+      state.timer.remaining = state.restDuration;
+      state.timer.total = state.restDuration;
+    }
+
+    updateTimerUI();
+
+    state.timer.intervalId = setInterval(()=>{
+      if(state.timer.remaining > 0){
+        state.timer.remaining--;
+        updateTimerUI();
+        if(state.timer.remaining === 0){
+          stopTimer(true);
+        }
+      } else {
+        stopTimer(true);
+      }
+    }, 1000);
+  }
+
+  function pauseTimer(){
+    if(!state.timer.running) return;
+    state.timer.running = false;
+    if(state.timer.intervalId){
+      clearInterval(state.timer.intervalId);
+      state.timer.intervalId = null;
+    }
+    updateTimerUI();
+  }
+
+  function stopTimer(finished = false){
+    state.timer.running = false;
+    if(state.timer.intervalId){
+      clearInterval(state.timer.intervalId);
+      state.timer.intervalId = null;
+    }
+    if(finished){
+      state.timer.remaining = 0;
+      playAlarm();
+    }
+    updateTimerUI();
+  }
+
+  function resetAndStartTimer(){
+    pauseTimer();
+    state.timer.remaining = state.restDuration;
+    state.timer.total = state.restDuration;
+    startTimer();
+  }
+
+  function adjustTimer(amount){
+    state.timer.remaining = Math.max(0, state.timer.remaining + amount);
+    if(state.timer.remaining > state.timer.total){
+      state.timer.total = state.timer.remaining;
+    }
+    updateTimerUI();
+  }
+
+  // Presets
+  const PRESETS = [60, 90, 120, 180];
+  function buildPresets(){
+    presetsEl.innerHTML = PRESETS.map(p => {
+      const label = p >= 60 ? `${p/60}m` : `${p}s`;
+      const isCurrent = state.restDuration === p;
+      return `<button class="preset" data-val="${p}" aria-pressed="${isCurrent}">${label}</button>`;
+    }).join('');
+  }
+
+  presetsEl.addEventListener('click', (e)=>{
+    const btn = e.target.closest('.preset');
+    if(!btn) return;
+    const val = Number(btn.dataset.val);
+    state.restDuration = val;
+    buildPresets();
+    resetAndStartTimer();
+    saveState();
+  });
+
+  // Sound Synthesizer via Web Audio API
+  let audioCtx = null;
+  function playAlarm(){
+    try {
+      if(!audioCtx){
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      const now = audioCtx.currentTime;
+      
+      const playTone = (time, freq, duration) => {
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        
+        osc.frequency.setValueAtTime(freq, time);
+        gainNode.gain.setValueAtTime(0.25, time);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, time + duration - 0.02);
+        
+        osc.start(time);
+        osc.stop(time + duration);
+      };
+
+      // Clean digital double beep alarm
+      playTone(now, 880, 0.12);
+      playTone(now + 0.18, 880, 0.12);
+      playTone(now + 0.36, 1200, 0.25);
+      
+      if(navigator.vibrate){
+        navigator.vibrate([120, 80, 120, 80, 200]);
+      }
+    } catch(err) {
+      console.warn("Could not play alarm sound:", err);
+    }
+  }
+
+  // Timer controls event listeners
+  playPauseBtn.addEventListener('click', ()=>{
+    if(state.timer.running){
+      pauseTimer();
+    } else {
+      startTimer();
+    }
+  });
+
+  document.getElementById('minus15').addEventListener('click', () => adjustTimer(-15));
+  document.getElementById('plus15').addEventListener('click', () => adjustTimer(15));
+
+  // Init
+  loadState();
+  buildTabs();
+  buildPresets();
+  render();
+  
+  // Set initial timer state to default rest duration (not auto-started on page load)
+  state.timer.remaining = state.restDuration;
+  state.timer.total = state.restDuration;
+  updateTimerUI();
+
+})();
+</script>
+</body>
+</html>
