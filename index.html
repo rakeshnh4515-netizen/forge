@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1B1815">
-<meta name="description" content="FORGE — A premium, interactive 6-Day Hypertrophy Split workout tracking web application optimized for mobile and desktop viewports.">
-<title>FORGE — 6-Day Hypertrophy Split</title>
+<meta name="description" content="FORGE — A premium, interactive 7-Day Hypertrophy Split workout tracking web application optimized for mobile and desktop viewports.">
+<title>FORGE — 7-Day Hypertrophy Split</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -162,6 +162,50 @@
     color:#1B1815;
   }
 
+  /* ---------- Recovery tab & cards ---------- */
+  .recovery-card{
+    background:var(--bg-elev);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:14px;
+    margin-bottom:10px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    transition:border-color .15s, background .15s;
+  }
+  .recovery-card.is-done{
+    border-color:rgba(201,162,75,0.4);
+    background:rgba(201,162,75,0.06);
+  }
+  .recovery-info{flex:1;min-width:0;}
+  .recovery-title{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px;}
+  .recovery-desc{font-size:12.5px;color:var(--text-dim);margin-top:3px;line-height:1.4;}
+  .recovery-target{
+    display:inline-block;
+    font-size:10.5px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;
+    color:var(--brass);background:rgba(201,162,75,0.12);
+    border:1px solid rgba(201,162,75,0.3);
+    padding:2px 7px;border-radius:999px;margin-top:6px;
+  }
+  .recovery-btn{
+    flex:none;
+    width:42px;height:42px;border-radius:50%;
+    border:2px solid var(--line);
+    background:var(--bg-elev-2);
+    color:var(--text-dim);
+    font-size:16px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+    transition:background .15s, border-color .15s, color .15s, transform .1s;
+  }
+  .recovery-btn:active{transform:scale(0.92);}
+  .recovery-btn.is-done{
+    background:var(--brass);
+    border-color:var(--brass);
+    color:#1B1815;
+  }
+
   /* ---------- Guide tab ---------- */
   .guide-section{margin-bottom:22px;}
   .guide-section h2{font-size:22px;margin-bottom:8px;}
@@ -260,7 +304,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8v8M2 10v4M20 10v4M22 8v8M7 12h10"/></svg>
         <span class="display">FORGE</span>
       </div>
-      <div class="topbar-meta" id="topbarMeta">Day 1 of 6</div>
+      <div class="topbar-meta" id="topbarMeta">Day 1 of 7</div>
     </div>
     <nav class="tabs" id="tabs" role="tablist" aria-label="Program day"></nav>
   </header>
@@ -294,113 +338,127 @@
 
   /* ===================== DATA ===================== */
   const DATA = [
-    { id:'d1', label:'Day 1', title:'DAY 1 — PUSH A', sub:'Chest · Front Delts · Triceps', ex:[
-      {n:'Barbell Bench Press', s:4, r:'6–8', t:'Mid Chest'},
-      {n:'Incline DB Press', s:3, r:'8–12', t:'Upper Chest'},
-      {n:'Machine Chest Press', s:2, r:'10–12', t:'Mid Chest'},
-      {n:'Seated DB Shoulder Press', s:3, r:'8–12', t:'Front Delt'},
-      {n:'DB Lateral Raise', s:4, r:'12–20', t:'Side Delt'},
-      {n:'Cable Pushdown', s:3, r:'10–15', t:'Tricep · Lateral Head'},
-      {n:'Overhead Tricep Extension', s:2, r:'10–15', t:'Tricep · Long Head'},
-    ]},
-    { id:'d2', label:'Day 2', title:'DAY 2 — PULL A', sub:'Back Width · Traps · Biceps', ex:[
-      {n:'Wide-Grip Pull-Up / Lat Pulldown', s:4, r:'6–10', t:'Lat Width'},
-      {n:'Chest-Supported Row', s:4, r:'8–12', t:'Mid-Back + Lats'},
-      {n:'Seated Cable Row', s:3, r:'10–12', t:'Mid-Back'},
-      {n:'Face Pulls', s:3, r:'12–15', t:'Rear Delt'},
-      {n:'Barbell / DB Shrugs', s:3, r:'12–15', t:'Traps'},
-      {n:'DB Curl', s:3, r:'8–12', t:'Bicep · Overall'},
-      {n:'Hammer Curl', s:3, r:'10–12', t:'Brachialis'},
-    ]},
-    { id:'d3', label:'Day 3', title:'DAY 3 — LEGS A', sub:'Quads · Hamstrings · Calves · Lower Abs', ex:[
-      {n:'Barbell Squat', s:4, r:'6–8', t:'Quads + Glutes'},
-      {n:'Romanian Deadlift', s:4, r:'8–10', t:'Hamstring · Upper'},
-      {n:'Leg Press', s:3, r:'10–15', t:'Quads · Overall'},
-      {n:'Leg Extension', s:3, r:'12–15', t:'Quad Sweep'},
-      {n:'Leg Curl', s:3, r:'10–15', t:'Hamstring · Lower'},
-      {n:'Standing Calf Raise', s:4, r:'12–20', t:'Calf · Gastrocnemius'},
-      {n:'Hanging Leg Raise', s:3, r:'10–15', t:'Lower Abs'},
-    ]},
-    { id:'d4', label:'Day 4', title:'DAY 4 — PUSH B', sub:'Upper Chest · Delts · Triceps', ex:[
+    { id:'d1', label:'Day 1', title:'DAY 1 — PUSH A', sub:'Upper Chest · Shoulders · Triceps', ex:[
       {n:'Incline Barbell Press', s:4, r:'6–8', t:'Upper Chest'},
-      {n:'Low-to-High Cable Fly', s:3, r:'10–15', t:'Upper Chest · Stretch'},
-      {n:'Flat / Pec-Deck Fly', s:3, r:'10–15', t:'Mid Chest · Stretch'},
-      {n:'Dips', s:3, r:'8–12', t:'Lower Chest + Tricep'},
-      {n:'Seated DB Shoulder Press', s:4, r:'8–12', t:'Front Delt'},
-      {n:'DB Lateral Raise', s:5, r:'12–20', t:'Side Delt'},
-      {n:'Cable Lateral Raise', s:2, r:'15–20', t:'Side Delt'},
-      {n:'Front Raises', s:4, r:'12–20', t:'Front Delt'},
-      {n:'Rope Pushdown', s:3, r:'10–15', t:'Tricep · Lat/Med'},
+      {n:'Flat Dumbbell Press', s:4, r:'8–10', t:'Mid Chest'},
+      {n:'Low-to-High Cable Fly', s:4, r:'10–15', t:'Upper Chest Fly'},
+      {n:'Seated Dumbbell Shoulder Press', s:4, r:'6–10', t:'Front Delts'},
+      {n:'Cable Lateral Raise', s:4, r:'10–15', t:'Side Delts'},
+      {n:'Overhead Cable Triceps Extension', s:4, r:'10–15', t:'Triceps · Long Head'},
+      {n:'Rope Pushdown', s:4, r:'10–15', t:'Triceps · Lateral Head'},
     ]},
-    { id:'d5', label:'Day 5', title:'DAY 5 — PULL B', sub:'Back Thickness · V-Taper · Biceps', ex:[
-      {n:'Close/Neutral-Grip Pull-Up or Pulldown', s:4, r:'6–10', t:'Lat Thickness'},
-      {n:'One-Arm DB Row', s:3, r:'8–12', t:'Mid-Back / Lat'},
-      {n:'T-Bar Row', s:3, r:'8–12', t:'Mid-Back Thickness'},
-      {n:'Straight-Arm Pulldown', s:3, r:'12–15', t:'Lat · Full Stretch'},
-      {n:'DB Pullover', s:3, r:'15–20', t:'Lat + Serratus'},
-      {n:'Reverse Pec Deck', s:3, r:'15–20', t:'Rear Delt'},
-      {n:'Hyperextensions', s:3, r:'12–15', t:'Lower Back'},
-      {n:'Cable Curl', s:3, r:'10–15', t:'Bicep'},
-      {n:'Incline DB Curl', s:3, r:'10–12', t:'Bicep · Long Head'},
+    { id:'d2', label:'Day 2', title:'DAY 2 — PULL A', sub:'Lat Width · Biceps · Lower Back', ex:[
+      {n:'Pull-Ups', s:4, r:'6–10', t:'Lat Width'},
+      {n:'Chest-Supported Row', s:4, r:'8–12', t:'Mid-Back & Lats'},
+      {n:'Single-Arm Lat Pulldown', s:4, r:'10–15', t:'Lat Width'},
+      {n:'Straight-Arm Pulldown', s:4, r:'10–15', t:'Lat Isolation'},
+      {n:'Weighted Back Extension', s:4, r:'12–15', t:'Lower Back'},
+      {n:'Reverse Pec Deck', s:4, r:'12–15', t:'Rear Delts'},
+      {n:'Incline Dumbbell Curl', s:4, r:'8–12', t:'Biceps · Long Head'},
+      {n:'Hammer Curl', s:4, r:'10–12', t:'Brachialis'},
     ]},
-    { id:'d6', label:'Day 6', title:'DAY 6 — LEGS B + ARMS', sub:'Quads · Hamstrings · Calves · Arms · Core', ex:[
-      {n:'Front Squat or Hack Squat', s:4, r:'8–12', t:'Quad · Inner Sweep'},
-      {n:'Bulgarian Split Squat', s:3, r:'10–12', t:'Glute + Quad'},
-      {n:'Leg Curl', s:3, r:'10–15', t:'Hamstring'},
-      {n:'Seated Calf Raise', s:4, r:'15–20', t:'Calf · Soleus'},
-      {n:'EZ Bar Curl', s:3, r:'8–12', t:'Bicep · Overall'},
-      {n:'Preacher Curl', s:2, r:'12–15', t:'Bicep · Short Head'},
-      {n:'Skull Crushers', s:3, r:'8–12', t:'Tricep · Long Head'},
-      {n:'Rope Pushdown', s:2, r:'12–15', t:'Tricep · Lateral'},
-      {n:'Cable Crunches', s:3, r:'12–15', t:'Upper Abs'},
-      {n:'Ab Wheel Rollouts', s:3, r:'8–15', t:'Core / Bracing'},
+    { id:'d3', label:'Day 3', title:'DAY 3 — LEGS A + ABS', sub:'Quads · Hamstrings · Calves · Abs', ex:[
+      {n:'Hack Squat', s:4, r:'6–10', t:'Quads'},
+      {n:'Romanian Deadlift', s:4, r:'6–10', t:'Hamstrings & Glutes'},
+      {n:'Leg Press', s:4, r:'10–12', t:'Quads & Glutes'},
+      {n:'Seated Leg Curl', s:4, r:'10–15', t:'Hamstrings'},
+      {n:'Leg Extension', s:4, r:'12–15', t:'Quad Sweep'},
+      {n:'Standing Calf Raise', s:4, r:'8–12', t:'Calves · Gastrocnemius'},
+      {n:'Seated Calf Raise', s:4, r:'12–15', t:'Calves · Soleus'},
+      {n:'Machine/Cable Crunch', s:4, r:'8–15', t:'Upper Abs'},
+      {n:'Hanging Knee/Leg Raise', s:4, r:'8–15', t:'Lower Abs'},
+      {n:'Cable Woodchop', s:4, r:'10–15/side', t:'Rotary Core'},
     ]},
+    { id:'d4', label:'Day 4', title:'DAY 4 — PUSH B', sub:'Chest · Side Delts · Triceps', ex:[
+      {n:'Flat Barbell Bench Press', s:4, r:'5–8', t:'Mid Chest'},
+      {n:'Incline Dumbbell Press', s:4, r:'8–12', t:'Upper Chest'},
+      {n:'Weighted Dips', s:4, r:'6–10', t:'Lower Chest & Triceps'},
+      {n:'High-to-Low Cable Fly', s:4, r:'10–15', t:'Lower Chest Fly'},
+      {n:'Cable Lateral Raise', s:4, r:'12–20', t:'Side Delts'},
+      {n:'EZ-Bar Skull Crusher', s:4, r:'8–12', t:'Triceps · Long Head'},
+      {n:'Single-Arm Cable Pushdown', s:4, r:'10–15', t:'Triceps · Lateral Head'},
+    ]},
+    { id:'d5', label:'Day 5', title:'DAY 5 — PULL B', sub:'Back Thickness · Traps · Arms · Lower Back', ex:[
+      {n:'Neutral-Grip Lat Pulldown', s:4, r:'8–12', t:'Lats & Mid-Back'},
+      {n:'One-Arm Dumbbell Row', s:4, r:'8–12', t:'Mid-Back / Lat'},
+      {n:'Chest-Supported High Row', s:4, r:'8–12', t:'Upper Back & Rhomboids'},
+      {n:'Seated Cable Row', s:4, r:'10–15', t:'Mid-Back Thickness'},
+      {n:'45° Hyperextension (Weighted)', s:4, r:'10–15', t:'Lower Back'},
+      {n:'Dumbbell Shrugs', s:4, r:'8–12', t:'Traps'},
+      {n:'Reverse Pec Deck', s:4, r:'12–20', t:'Rear Delts'},
+      {n:'Preacher Curl', s:4, r:'8–12', t:'Biceps · Short Head'},
+      {n:'Cable Curl', s:4, r:'10–15', t:'Biceps Overall'},
+    ]},
+    { id:'d6', label:'Day 6', title:'DAY 6 — LEGS B + ABS + ARMS', sub:'Quads · Hamstrings · Calves · Arms · Abs', ex:[
+      {n:'Bulgarian Split Squat', s:4, r:'8–12/leg', t:'Quads & Glutes'},
+      {n:'Hip Thrust', s:4, r:'8–12', t:'Glutes & Hamstrings'},
+      {n:'Lying Leg Curl', s:4, r:'8–12', t:'Hamstrings'},
+      {n:'Leg Extension', s:4, r:'12–15', t:'Quad Sweep'},
+      {n:'Standing Calf Raise', s:4, r:'10–15', t:'Calves'},
+      {n:'EZ-Bar Curl', s:4, r:'8–12', t:'Biceps Overall'},
+      {n:'Overhead Triceps Extension', s:4, r:'10–15', t:'Triceps · Long Head'},
+      {n:'Rope Pushdown', s:4, r:'10–15', t:'Triceps · Lateral Head'},
+      {n:'Decline/Weighted Crunch', s:4, r:'10–15', t:'Upper/Mid Abs'},
+      {n:'Hanging Leg Raise', s:4, r:'8–15', t:'Lower Abs'},
+      {n:'Pallof Press', s:4, r:'10–15/side', t:'Anti-Rotation Core'},
+    ]},
+    { id:'d7', label:'Day 7', title:'DAY 7 — REST & RECOVERY', sub:'CNS Reset · Muscle Hypertrophy Repair · Mobility', isRest:true, ex:[],
+      recoveryHabits:[
+        {title:'Deep Sleep & GH Release', desc:'Aim for 8–9 hours uninterrupted sleep for muscle protein synthesis and nervous system reset.', target:'8–9 Hours'},
+        {title:'Complete Hydration & Electrolytes', desc:'Drink 3+ liters of water with essential electrolytes to rehydrate muscle cells and joints.', target:'3.0+ Liters'},
+        {title:'Lean Hypertrophy Nutrition', desc:'Hit daily ~2,800 kcal and 120–135g protein targets to fuel tissue repair without surplus fat gain.', target:'120g+ Protein'},
+        {title:'Active Mobility & Tissue Flush', desc:'20–30 min light walking, hip mobility, or foam rolling to reduce DOMS and stiffness.', target:'20–30 Mins'},
+        {title:'Mental & Nervous System Reset', desc:'Decompress from high stress and CNS strain, preparing mind and body for Day 1 Push A.', target:'100% Recharge'},
+      ]
+    },
   ];
 
   const MUSCLE_MAP = [
-    ['Chest','Upper (clavicular)','Incline Press, Low-to-High Cable Fly'],
-    ['Chest','Middle (sternal)','Flat Bench Press, Pec-Deck Fly'],
-    ['Chest','Lower / outer','Dips'],
-    ['Back','Width (lats)','Wide-Grip Pull-Up, Straight-Arm Pulldown'],
-    ['Back','Thickness (lats)','Close-Grip Pull-Up, Row, Pullover'],
-    ['Back','Mid-back','Chest-Supported Row, T-Bar Row'],
-    ['Back','Lower back','Romanian Deadlift, Hyperextensions'],
-    ['Back','Traps','Shrugs'],
-    ['Shoulders','Front delt','Shoulder Press, Front Raise'],
-    ['Shoulders','Side delt','Lateral Raise (DB + cable)'],
-    ['Shoulders','Rear delt','Face Pulls, Reverse Pec Deck'],
-    ['Triceps','Long head','Overhead Extension, Skull Crusher'],
-    ['Triceps','Lateral head','Pushdown, Rope Pushdown'],
-    ['Biceps','Long head (outer)','Incline DB Curl'],
+    ['Chest','Upper (clavicular)','Incline Barbell Press, Incline DB Press, Low-to-High Cable Fly'],
+    ['Chest','Middle (sternal)','Flat Barbell Bench Press, Flat Dumbbell Press'],
+    ['Chest','Lower / outer','Weighted Dips, High-to-Low Cable Fly'],
+    ['Back','Width (lats)','Pull-Ups, Single-Arm Lat Pulldown, Neutral-Grip Lat Pulldown'],
+    ['Back','Isolation','Straight-Arm Pulldown'],
+    ['Back','Thickness & Mid-back','Chest-Supported Row, One-Arm DB Row, Chest-Supported High Row, Seated Cable Row'],
+    ['Back','Lower back','Romanian Deadlift, Weighted Back Extension, 45° Hyperextension'],
+    ['Back','Traps','Dumbbell Shrugs'],
+    ['Shoulders','Front delt','Seated Dumbbell Shoulder Press'],
+    ['Shoulders','Side delt','Cable Lateral Raise (Push A & Push B)'],
+    ['Shoulders','Rear delt','Reverse Pec Deck (Pull A & Pull B)'],
+    ['Triceps','Long head','Overhead Cable Triceps Extension, EZ-Bar Skull Crusher'],
+    ['Triceps','Lateral / medial head','Rope Pushdown, Single-Arm Cable Pushdown'],
+    ['Biceps','Long head (outer)','Incline Dumbbell Curl'],
     ['Biceps','Short head (peak)','Preacher Curl'],
-    ['Biceps','Brachialis','Hammer Curl'],
-    ['Quads','Overall mass','Squat, Leg Press, Hack Squat'],
-    ['Quads','Sweep','Leg Extension'],
-    ['Hamstrings','Upper (hip)','Romanian Deadlift'],
-    ['Hamstrings','Lower (knee)','Leg Curl'],
+    ['Biceps','Brachialis & forearms','Hammer Curl'],
+    ['Biceps','Overall mass','EZ-Bar Curl, Cable Curl'],
+    ['Quads','Mass & compound','Hack Squat, Leg Press, Bulgarian Split Squat'],
+    ['Quads','Sweep & isolation','Leg Extension'],
+    ['Hamstrings','Hip hinge & glutes','Romanian Deadlift, Hip Thrust'],
+    ['Hamstrings','Knee flexion','Seated Leg Curl, Lying Leg Curl'],
     ['Calves','Gastrocnemius','Standing Calf Raise'],
     ['Calves','Soleus','Seated Calf Raise'],
-    ['Abs','Upper','Cable Crunch'],
-    ['Abs','Lower','Hanging Leg Raise'],
-    ['Core','Bracing','Ab Wheel Rollout'],
+    ['Abs','Upper / mid','Machine/Cable Crunch, Decline/Weighted Crunch'],
+    ['Abs','Lower','Hanging Knee/Leg Raise'],
+    ['Core','Rotary & anti-rotation','Cable Woodchop, Pallof Press'],
   ];
 
   const RULES = [
     ['Profile Specs','Age: 20 · Height: 5\'6" (167.6 cm) · Current Weight: 60 kg · Target: Clean Muscle Gain.'],
     ['Target Calories','~2,800 kcal/day (Base maintenance of ~2,450 kcal + 350 kcal surplus for a clean, lean bulk).'],
     ['Target Protein','~120g – 135g/day (~2.0g – 2.2g per kg bodyweight) to maximize muscle protein synthesis.'],
+    ['7-Day Structure','6 training days (Push A, Pull A, Legs A, Push B, Pull B, Legs B) + 1 dedicated Rest & Recovery day.'],
     ['Weight Progress','Aim for +1.0 to +1.5 kg per month. Gaining faster usually results in unwanted body fat.'],
-    ['Progress','Add a rep each set until you hit the top of the range, then add weight and drop back to the bottom.'],
-    ['Deload','Every 6–8 weeks, cut volume ~40% for one week so recovery catches up.'],
-    ['Sleep','8–9 hours nightly — crucial at age 20 for testosterone release and complete recovery.'],
-    ['Rest gap','Default rest is 2:00 between sets — bump it for heavy compound sets if you need it.'],
-    ['Obliques','Left out on purpose — loaded twists/side bends thicken the waist, working against the V-taper.'],
+    ['Progressive Overload','Add a rep each set until you hit the top of the range, then add weight and drop back to the bottom.'],
+    ['Deload','Every 6–8 weeks, cut volume ~40% for one week so recovery and joints catch up.'],
+    ['Sleep','8–9 hours nightly — crucial at age 20 for testosterone release, CNS reset, and full recovery.'],
+    ['Rest Gap','Default rest is 2:00 between sets — adjust up for heavy compound sets (Hack Squat, Bench Press).'],
+    ['Core Function','Covers both spinal flexion (crunches, hanging raises) and anti-rotation/rotary power (Pallof press, woodchops).'],
   ];
 
   /* ===================== STATE ===================== */
   const state = {
     activeIndex: 0,        // index into DATA, or 'guide'
-    completed: new Set(),  // "dayIdx-exIdx-setIdx"
+    completed: new Set(),  // "dayIdx-exIdx-setIdx" or "dayIdx-rec-idx"
     restDuration: 120,
     timer: { remaining: 120, total: 120, running: false, intervalId: null },
   };
@@ -448,7 +506,44 @@
       return;
     }
     const day = DATA[state.activeIndex];
-    topbarMeta.textContent = `Day ${state.activeIndex+1} of 6`;
+
+    if(day.isRest){
+      topbarMeta.textContent = 'Day 7 of 7 — Rest Day';
+      const habitsHtml = day.recoveryHabits.map((h, hIdx)=>{
+        const key = `${state.activeIndex}-rec-${hIdx}`;
+        const done = state.completed.has(key);
+        return `
+          <div class="recovery-card ${done ? 'is-done' : ''}">
+            <div class="recovery-info">
+              <div class="recovery-title">${h.title}</div>
+              <div class="recovery-desc">${h.desc}</div>
+              <div class="recovery-target">${h.target}</div>
+            </div>
+            <button class="recovery-btn ${done ? 'is-done' : ''}" data-key="${key}" aria-pressed="${done}" aria-label="Mark ${h.title} complete">
+              ${done ? '✓' : '○'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      contentEl.innerHTML = `
+        <div class="day-hero">
+          <h1 class="display">${day.title}</h1>
+          <p>${day.sub}</p>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="progress-label">
+            <span id="progressText">0 / 0 habits</span>
+            <button class="reset-day" id="resetDay">Reset day</button>
+          </div>
+        </div>
+        <div class="hint">Rest days are when hypertrophy and recovery actually happen. Track your essential recovery habits below.</div>
+        ${habitsHtml}
+      `;
+      updateProgress();
+      return;
+    }
+
+    topbarMeta.textContent = `Day ${state.activeIndex+1} of 7`;
 
     const exHtml = day.ex.map((ex, exIdx)=>{
       const plates = Array.from({length: ex.s}).map((_,setIdx)=>{
@@ -497,7 +592,7 @@
     contentEl.innerHTML = `
       <div class="day-hero">
         <h1 class="display">GUIDE</h1>
-        <p>Every standard week is structured as a 6-day Push/Pull/Legs rotation, focusing on high-frequency hypertrophy. Use this reference map to understand target muscle regions, progress your lifts, and check personalized targets.</p>
+        <p>Every standard week is structured as a 7-day Push/Pull/Legs + Rest rotation, focusing on high-frequency hypertrophy and complete systemic recovery. Use this reference map to understand target muscle regions, progress your lifts, and check personalized targets.</p>
       </div>
 
       <!-- Personalized Profile & Targets -->
@@ -586,6 +681,21 @@
   function updateProgress(){
     if(state.activeIndex === 'guide') return;
     const day = DATA[state.activeIndex];
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+
+    if(day.isRest){
+      const total = day.recoveryHabits.length;
+      let completed = 0;
+      day.recoveryHabits.forEach((_, idx)=>{
+        if(state.completed.has(`${state.activeIndex}-rec-${idx}`)) completed++;
+      });
+      const percent = total > 0 ? (completed / total) * 100 : 0;
+      if(progressFill) progressFill.style.width = `${percent}%`;
+      if(progressText) progressText.textContent = `${completed} / ${total} habits completed`;
+      return;
+    }
+
     let totalSets = 0;
     day.ex.forEach(ex => totalSets += ex.s);
     
@@ -597,14 +707,12 @@
     });
     
     const percent = totalSets > 0 ? (completedSets / totalSets) * 100 : 0;
-    const progressFill = document.getElementById('progressFill');
-    const progressText = document.getElementById('progressText');
     if(progressFill) progressFill.style.width = `${percent}%`;
     if(progressText) progressText.textContent = `${completedSets} / ${totalSets} sets`;
   }
 
   contentEl.addEventListener('click', (e)=>{
-    // Plate click
+    // Plate click (workout days)
     const plateBtn = e.target.closest('.plate');
     if(plateBtn){
       const key = plateBtn.dataset.key;
@@ -618,6 +726,29 @@
         plateBtn.setAttribute('aria-pressed', 'true');
         // Auto-start rest timer
         resetAndStartTimer();
+      }
+      updateProgress();
+      saveState();
+      return;
+    }
+
+    // Recovery habit click (Day 7)
+    const recBtn = e.target.closest('.recovery-btn');
+    if(recBtn){
+      const key = recBtn.dataset.key;
+      const card = recBtn.closest('.recovery-card');
+      if(state.completed.has(key)){
+        state.completed.delete(key);
+        recBtn.classList.remove('is-done');
+        recBtn.setAttribute('aria-pressed', 'false');
+        recBtn.textContent = '○';
+        if(card) card.classList.remove('is-done');
+      } else {
+        state.completed.add(key);
+        recBtn.classList.add('is-done');
+        recBtn.setAttribute('aria-pressed', 'true');
+        recBtn.textContent = '✓';
+        if(card) card.classList.add('is-done');
       }
       updateProgress();
       saveState();
@@ -641,6 +772,7 @@
   });
 
   /* ===================== Persistence ===================== */
+  const CURRENT_STORAGE_VER = 'forge_v2_7day';
   function saveState(){
     const serialized = {
       activeIndex: state.activeIndex,
@@ -652,10 +784,18 @@
 
   function loadState(){
     try {
+      const ver = localStorage.getItem('forge_workout_ver');
+      if(ver !== CURRENT_STORAGE_VER){
+        localStorage.setItem('forge_workout_ver', CURRENT_STORAGE_VER);
+        localStorage.removeItem('forge_workout_state');
+        return;
+      }
       const saved = localStorage.getItem('forge_workout_state');
       if(saved){
         const parsed = JSON.parse(saved);
-        if(parsed.activeIndex !== undefined) state.activeIndex = parsed.activeIndex;
+        if(parsed.activeIndex !== undefined && (parsed.activeIndex === 'guide' || (parsed.activeIndex >= 0 && parsed.activeIndex < DATA.length))){
+          state.activeIndex = parsed.activeIndex;
+        }
         if(parsed.completed !== undefined) state.completed = new Set(parsed.completed);
         if(parsed.restDuration !== undefined) state.restDuration = parsed.restDuration;
       }
